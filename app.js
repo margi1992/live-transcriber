@@ -1,4 +1,4 @@
-import { SpeechSession, TokenAssembler, isSupported } from './speech.js';
+import { SpeechSession, TokenAssembler, isSupported, diagLog, log } from './speech.js';
 import {
   saveTranscript, getTranscript, deleteTranscript, listTranscripts, newTranscript, formatDate, settings,
 } from './storage.js';
@@ -207,7 +207,26 @@ function setRecUI(mode) {
   btn.setAttribute('aria-label', $('rec-label').textContent);
   $('rec-status').classList.toggle('hidden', mode !== 'recording' && mode !== 'stopping');
   $('btn-dim').classList.toggle('hidden', mode !== 'recording');
+  if (mode === 'connecting') setListenStatus('starting');
+  else if (mode !== 'recording') setListenStatus(null);
   lockTabs(mode !== 'idle');
+}
+
+const LISTEN_TEXT = {
+  starting: ['Ανοίγει το μικρόφωνο…', false],
+  listening: ['🎙️ Ακούει — μίλα κανονικά', true],
+  sound: ['🎙️ Ακούει ήχο…', true],
+  speech: ['🗣️ Αναγνωρίζει ομιλία…', true],
+  restarting: ['Το μικρόφωνο κόλλησε — ξαναξεκινά…', false],
+};
+
+function setListenStatus(s) {
+  const el = $('listen-status');
+  if (!s) { el.classList.add('hidden'); return; }
+  const [text, ok] = LISTEN_TEXT[s] || [s, false];
+  el.textContent = text;
+  el.classList.toggle('ok', ok);
+  el.classList.remove('hidden');
 }
 
 function elapsed() {
@@ -266,6 +285,7 @@ async function startRecording(resume = false) {
   const session = new Session({
     getSpeaker: () => state.speaker,
     getLang: () => state.lang,
+    onStatus: (s) => setListenStatus(s),
     onTokens: (tokens) => {
       if (session !== state.session) return;
       state.asm.push(tokens);
@@ -603,7 +623,27 @@ function loadSettings() {
   $('set-google').value = settings.get('googleClientId');
   $('settings-status').textContent = '';
   renderGoogleStatus();
+  $('diag').value = diagText();
 }
+
+function diagText() {
+  const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  return [
+    `app: ${location.href.split('?')[0]}`,
+    `mode: ${standalone ? 'οθόνη Αφετηρίας' : 'browser'}`,
+    `speech: ${isSupported() ? 'yes' : 'NO'} · wakeLock: ${'wakeLock' in navigator ? 'yes' : 'no'}`,
+    `ua: ${navigator.userAgent}`,
+    '---',
+    ...(diagLog.length ? diagLog : ['(δεν έχει γίνει ακόμα καταγραφή σε αυτό το άνοιγμα)']),
+  ].join('\n');
+}
+
+$('btn-diag').addEventListener('click', async () => {
+  const text = diagText();
+  $('diag').value = text;
+  try { await navigator.clipboard.writeText(text); toast('Αντιγράφηκε ✓'); }
+  catch { $('diag').select(); toast('Επίλεξε το κείμενο και αντέγραψέ το.'); }
+});
 
 function renderGoogleStatus() {
   const signed = isSignedIn();

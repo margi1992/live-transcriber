@@ -25,6 +25,8 @@
       <div id="rec-status" class="status-pill hidden"><span class="dot"></span><span id="rec-timer">00:00</span></div>
     </header>
 
+    <p id="listen-status" class="listen-status hidden"></p>
+
     <div id="banner" class="banner hidden">
       <p id="banner-text"></p>
       <div class="banner-actions">
@@ -122,6 +124,13 @@
         <h2 class="section-title">Google λογαριασμός</h2>
         <p id="google-status" class="muted small">Δεν έχεις συνδεθεί.</p>
         <button id="btn-google" class="btn wide">Σύνδεση με Google</button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Διάγνωση</h2>
+        <p class="muted small">Αν η καταγραφή δεν δουλεύει, πάτα «Αντιγραφή διάγνωσης» και επικόλλησέ τη στον Claude. Δεν περιέχει το κείμενο της συνομιλίας.</p>
+        <textarea id="diag" class="diag" rows="6" readonly></textarea>
+        <button id="btn-diag" class="btn wide">Αντιγραφή διάγνωσης</button>
       </div>
 
       <p class="muted small center">Μεταγραφή: δωρεάν αναγνώριση ομιλίας του iPhone (Safari). Τα κείμενα μένουν στο κινητό σου και στο Google Drive σου.</p>
