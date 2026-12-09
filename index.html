@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Transcriber">
+  <title>Live Transcriber</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- ========== RECORD ========== -->
+  <section id="screen-record" class="screen active">
+    <header class="topbar">
+      <h1>Live Transcriber</h1>
+      <div id="rec-status" class="status-pill hidden"><span class="dot"></span><span id="rec-timer">00:00</span></div>
+    </header>
+
+    <div id="banner" class="banner hidden">
+      <p id="banner-text"></p>
+      <div class="banner-actions">
+        <button id="banner-resume" class="btn small primary">Συνέχεια</button>
+        <button id="banner-finish" class="btn small">Τέλος</button>
+      </div>
+    </div>
+
+    <div id="transcript" class="transcript">
+      <div id="empty-state" class="empty-state">
+        <p class="big">Πάτα <strong>Έναρξη</strong> για live μεταγραφή.</p>
+        <p>Διάλεξε γλώσσα και, όταν αλλάζει ο ομιλητής, πάτα το κουμπί του. Κράτα την οθόνη ανοιχτή όσο καταγράφει.</p>
+      </div>
+    </div>
+
+    <div class="live-bar">
+      <div class="live-row">
+        <span class="live-label">Μιλάει:</span>
+        <div id="speaker-chips" class="chips"></div>
+      </div>
+      <div class="live-row">
+        <span class="live-label">Γλώσσα:</span>
+        <div class="seg-toggle" id="lang-toggle">
+          <button data-lang="el">Ελληνικά</button>
+          <button data-lang="en">English</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-dim" class="btn icon hidden" title="Σκοτεινή οθόνη" aria-label="Σκοτεινή οθόνη">🌙</button>
+      <button id="btn-record" class="rec-btn" aria-label="Έναρξη">
+        <span class="rec-inner"></span>
+      </button>
+      <span id="rec-label" class="rec-label">Έναρξη</span>
+    </div>
+  </section>
+
+  <!-- ========== EDIT ========== -->
+  <section id="screen-edit" class="screen">
+    <header class="topbar">
+      <button class="btn link" data-nav="history">‹ Πίσω</button>
+      <h1>Επεξεργασία</h1>
+      <span></span>
+    </header>
+    <div class="scroll">
+      <label class="field">
+        <span>Τίτλος</span>
+        <input id="edit-title" type="text">
+      </label>
+      <p id="edit-meta" class="muted small"></p>
+
+      <h2 class="section-title">Ομιλητές</h2>
+      <p class="muted small">Άλλαξε το όνομα και αλλάζει παντού.</p>
+      <div id="edit-speakers" class="speakers"></div>
+
+      <h2 class="section-title">Κείμενο</h2>
+      <p class="muted small">Άγγιξε οποιοδήποτε κομμάτι για να διορθώσεις λέξεις.</p>
+      <div id="edit-segments" class="segments"></div>
+
+      <div class="edit-actions">
+        <button id="btn-drive" class="btn primary wide">Αποθήκευση στο Google Drive</button>
+        <p id="drive-status" class="muted small center"></p>
+        <div class="row">
+          <button id="btn-copy" class="btn wide">Αντιγραφή κειμένου</button>
+          <button id="btn-txt" class="btn wide">Λήψη .txt</button>
+        </div>
+        <button id="btn-delete" class="btn danger wide">Διαγραφή από το κινητό</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HISTORY ========== -->
+  <section id="screen-history" class="screen">
+    <header class="topbar"><h1>Ιστορικό</h1></header>
+    <div class="scroll">
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </section>
+
+  <!-- ========== SETTINGS ========== -->
+  <section id="screen-settings" class="screen">
+    <header class="topbar"><h1>Ρυθμίσεις</h1></header>
+    <div class="scroll">
+      <label class="field">
+        <span>Google Client ID</span>
+        <input id="set-google" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="....apps.googleusercontent.com">
+        <small class="muted">Για αποθήκευση στο Google Drive (φάκελος «transcriptions»).</small>
+      </label>
+
+      <button id="btn-save-settings" class="btn primary wide">Αποθήκευση ρυθμίσεων</button>
+      <p id="settings-status" class="muted small center"></p>
+
+      <div class="card">
+        <h2 class="section-title">Google λογαριασμός</h2>
+        <p id="google-status" class="muted small">Δεν έχεις συνδεθεί.</p>
+        <button id="btn-google" class="btn wide">Σύνδεση με Google</button>
+      </div>
+
+      <p class="muted small center">Μεταγραφή: δωρεάν αναγνώριση ομιλίας του iPhone (Safari). Τα κείμενα μένουν στο κινητό σου και στο Google Drive σου.</p>
+    </div>
+  </section>
+
+  <!-- ========== NAV ========== -->
+  <nav id="tabbar" class="tabbar">
+    <button data-nav="record" class="active"><span>🎙️</span>Καταγραφή</button>
+    <button data-nav="history"><span>🗂️</span>Ιστορικό</button>
+    <button data-nav="settings"><span>⚙️</span>Ρυθμίσεις</button>
+  </nav>
+
+  <!-- ========== DIM OVERLAY ========== -->
+  <div id="dim" class="dim hidden">
+    <p>Καταγράφει… <span id="dim-timer">00:00</span></p>
+    <p class="small">Άγγιξε για επιστροφή</p>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+</body>
+</html>
